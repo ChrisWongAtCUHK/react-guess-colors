@@ -1,3 +1,4 @@
+# [This React challenge is fair game for a junior web dev interview](https://www.youtube.com/watch?v=QNYljS0_TOE)
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
