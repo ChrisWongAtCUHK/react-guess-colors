@@ -1,38 +1,53 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import './App.css'
+
+const HEX_CHARS = '0123456789ABCDEF'
+
+function randomColor() {
+  let color = '#'
+  for (let i = 0; i < 6; i++) {
+    color += HEX_CHARS[Math.floor(Math.random() * 16)]
+  }
+  return color
+}
+
+function shuffleArray(items) {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+function generateUniqueChoices(count = 3) {
+  const choices = new Set()
+  while (choices.size < count) {
+    choices.add(randomColor())
+  }
+  return [...choices]
+}
 
 function App() {
   const [color, setColor] = useState('')
   const [answers, setAnswers] = useState([])
-  const [result, setResult] = useState(false)
+  const [result, setResult] = useState(null)
 
-  const randomColor = () => {
-    const letters = '0123456789ABCDEF'
-    let color = '#'
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 16)]
-    }
-    return color
-  }
-
-  const generateColors = () => {
-    const actualColor = randomColor()
-    setColor(actualColor)
-    setAnswers(
-      [actualColor, randomColor(), randomColor()].sort(
-        () => Math.random() - 0.5,
-      ),
-    )
-  }
+  const startRound = useCallback(() => {
+    const choices = generateUniqueChoices(3)
+    const targetColor = choices[Math.floor(Math.random() * choices.length)]
+    setColor(targetColor)
+    setAnswers(shuffleArray(choices))
+  }, [])
 
   useEffect(() => {
-    generateColors()
-  }, [])
+    startRound()
+  }, [startRound])
 
   const handleAnswerClick = (answer) => {
     if (answer === color) {
       setResult(true)
-      generateColors()
+      startRound()
     } else {
       setResult(false)
     }
@@ -40,14 +55,25 @@ function App() {
 
   return (
     <div className="app">
-      <div>
-        <div className="guess-me" style={{ backgroundColor: color }}></div>
+      <div className="game-card">
+        <div
+          className="guess-me"
+          style={{ backgroundColor: color || '#e5e7eb' }}
+          aria-label="Target color swatch"
+        />
 
-        {answers.map((answer) => (
-          <button key={answer} onClick={() => handleAnswerClick(answer)}>
-            {answer}
-          </button>
-        ))}
+        <div className="choices">
+          {answers.map((answer) => (
+            <button
+              key={answer}
+              type="button"
+              onClick={() => handleAnswerClick(answer)}
+            >
+              {answer}
+            </button>
+          ))}
+        </div>
+
         {result === true && <p className="correct">Correct Answer!</p>}
         {result === false && <p className="wrong">Wrong Answer!</p>}
       </div>
